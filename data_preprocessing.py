@@ -385,6 +385,34 @@ class DataPreprocessor:
         logger.info("Data transformation completed!")
         return X_scaled
     
+    def transform_for_prediction(self, df: pd.DataFrame) -> pd.DataFrame:
+        """Transform data for prediction (when target column doesn't exist)"""
+        if not self.is_fitted:
+            raise ValueError("Preprocessor must be fitted first!")
+        
+        logger.info("Transforming prediction data...")
+        
+        # Clean data
+        df_clean = self.clean_data(df)
+        
+        # Feature engineering
+        df_features = self.engineer_features(df_clean)
+        
+        # Encode categorical features
+        df_encoded = self.encode_features(df_features, fit=False)
+        
+        # Prepare features without target column
+        exclude_cols = [config.TARGET_COLUMN, config.RISK_SCORE_COLUMN]
+        exclude_cols.extend([col for col in df_encoded.columns if 'id' in col.lower()])
+        feature_cols = [col for col in df_encoded.columns if col not in exclude_cols]
+        X = df_encoded[feature_cols].copy()
+        
+        # Scale features
+        X_scaled = self.scale_features(X, fit=False)
+        
+        logger.info("Prediction data transformation completed!")
+        return X_scaled
+    
     def save_preprocessor(self, filepath: str = None):
         """Save the fitted preprocessor"""
         if filepath is None:

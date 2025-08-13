@@ -415,8 +415,15 @@ def create_input_dataframe(data):
 def make_prediction(input_data):
     """Make prediction and return formatted results"""
     try:
-        # Transform input data
-        X_processed = preprocessor.transform(input_data)
+        # Check if the new method exists, otherwise use workaround
+        if hasattr(preprocessor, 'transform_for_prediction'):
+            # Use the new method if available
+            X_processed = preprocessor.transform_for_prediction(input_data)
+        else:
+            # Workaround for older preprocessor: add dummy target column
+            input_data_copy = input_data.copy()
+            input_data_copy[config.TARGET_COLUMN] = 'Low'  # Dummy value
+            X_processed = preprocessor.transform(input_data_copy)
         
         # Make prediction
         prediction = model.predict(X_processed)

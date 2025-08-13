@@ -119,6 +119,46 @@ def run_api(args):
         logger.error(f"API startup failed: {str(e)}")
         sys.exit(1)
 
+def run_streamlit_app(args):
+    """Run the Streamlit web application"""
+    print("🚀 STARTING STREAMLIT WEB APPLICATION")
+    print("=" * 50)
+    
+    try:
+        import subprocess
+        import sys
+        
+        # Build streamlit command
+        cmd = [
+            sys.executable, 
+            "-m", 
+            "streamlit", 
+            "run", 
+            "streamlit_app.py"
+        ]
+        
+        # Add port if specified
+        if args.port:
+            cmd.extend(["--server.port", str(args.port)])
+        
+        # Add host if specified
+        if args.host:
+            cmd.extend(["--server.address", args.host])
+        
+        print(f"🌐 Starting Streamlit app...")
+        print(f"🏠 URL will be: http://{args.host or 'localhost'}:{args.port or 8501}")
+        print("=" * 50)
+        
+        # Run streamlit
+        subprocess.run(cmd)
+        
+    except ImportError:
+        print("❌ Streamlit not installed. Install with: pip install streamlit")
+        sys.exit(1)
+    except Exception as e:
+        logger.error(f"Streamlit startup failed: {str(e)}")
+        sys.exit(1)
+
 def show_project_info():
     """Show project information"""
     print("🧴 SKIN ALLERGY RISK PREDICTION PROJECT")
@@ -129,8 +169,12 @@ def show_project_info():
     print("\nAvailable Commands:")
     print("  train           - Train the XGBoost model")
     print("  test            - Test the trained model")
-    print("  api             - Start the web API server")
+    print("  api             - Start the Flask web API server")
+    print("  streamlit       - Start the Streamlit web application")
     print("  info            - Show this information")
+    print("\nRecommended Interface:")
+    print("  🌟 streamlit    - Modern, interactive web interface (RECOMMENDED)")
+    print("  🔧 api          - REST API for programmatic access")
     print("\nProject Structure:")
     print("  📁 data/        - Dataset files")
     print("  📁 models/      - Trained model files")
@@ -166,13 +210,20 @@ def main():
                             help='Path to preprocessor file')
     
     # API command
-    api_parser = subparsers.add_parser('api', help='Start the web API server')
+    api_parser = subparsers.add_parser('api', help='Start the Flask web API server')
     api_parser.add_argument('--host', type=str, default='127.0.0.1',
                            help='Host to bind the server (default: 127.0.0.1)')
     api_parser.add_argument('--port', type=int, default=5000,
                            help='Port to bind the server (default: 5000)')
     api_parser.add_argument('--debug', action='store_true',
                            help='Run in debug mode')
+    
+    # Streamlit command
+    streamlit_parser = subparsers.add_parser('streamlit', help='Start the Streamlit web application')
+    streamlit_parser.add_argument('--host', type=str, default='localhost',
+                                 help='Host to bind the server (default: localhost)')
+    streamlit_parser.add_argument('--port', type=int, default=8501,
+                                 help='Port to bind the server (default: 8501)')
     
     # Info command
     subparsers.add_parser('info', help='Show project information')
@@ -187,6 +238,8 @@ def main():
         test_model(args)
     elif args.command == 'api':
         run_api(args)
+    elif args.command == 'streamlit':
+        run_streamlit_app(args)
     elif args.command == 'info':
         show_project_info()
     else:
