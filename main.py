@@ -14,7 +14,6 @@ sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 
 import config
 from train_test import TrainingPipeline, TestingPipeline
-from api import initialize_app, app
 
 # Set up logging
 logging.basicConfig(level=getattr(logging, config.LOG_LEVEL),
@@ -104,10 +103,12 @@ def run_api(args):
             port = args.port if args.port else config.API_PORT
             debug = args.debug if args.debug is not None else config.API_DEBUG
             
-            print(f"🚀 Starting API server...")
-            print(f"🌐 URL: http://{host}:{port}")
-            print(f"🏠 Home page: http://{host}:{port}/")
+            print(f"🚀 Starting Flask API server...")
+            print(f"🌐 API URL: http://{host}:{port}")
+            print(f"📚 API Info: http://{host}:{port}/")
             print(f"❤️  Health check: http://{host}:{port}/health")
+            print(f"🔮 Prediction: POST http://{host}:{port}/predict")
+            print(f"💡 Note: Use Streamlit app for interactive interface")
             print("=" * 50)
             
             app.run(host=host, port=port, debug=debug)
